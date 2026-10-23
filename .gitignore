@@ -36,6 +36,8 @@ yarn-error.log*
 
 # local catalog written by the file store
 /data/store.json
+/data/whatsapp.json
+/data/whatsapp-media
 /public/uploads
 
 # vercel

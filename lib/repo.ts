@@ -9,6 +9,7 @@ import { statusLabel } from "@/lib/order-status";
 import { createSeed } from "@/lib/seed";
 import { digitsOnly } from "@/lib/format";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { createServiceClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type {
   AnalyticsEvent,
@@ -20,6 +21,7 @@ import type {
   Inquiry,
   NavItem,
   Order,
+  OrderPayment,
   Product,
   Section,
   Settings,
@@ -483,7 +485,7 @@ export async function createOrder(input: Omit<Order, "id" | "number" | "createdA
   throw new Error("Could not number the order. Try again.");
 }
 
-export async function updateOrder(id: string, patch: { status?: Order["status"]; staffNotes?: string; publicNote?: string; activity?: string; author?: string; activityVisible?: boolean }) {
+export async function updateOrder(id: string, patch: { status?: Order["status"]; staffNotes?: string; publicNote?: string; payment?: OrderPayment; activity?: string; author?: string; activityVisible?: boolean }) {
   const apply = (order: Order): Order => {
     const activities = [...order.activities];
     if (patch.status && patch.status !== order.status) {
@@ -497,6 +499,7 @@ export async function updateOrder(id: string, patch: { status?: Order["status"];
       status: patch.status ?? order.status,
       staffNotes: patch.staffNotes ?? order.staffNotes,
       publicNote: patch.publicNote ?? order.publicNote ?? "",
+      payment: patch.payment ?? order.payment,
       updatedAt: new Date().toISOString(),
       activities,
     };
@@ -514,6 +517,52 @@ export async function updateOrder(id: string, patch: { status?: Order["status"];
   if (!current) throw new Error("Order not found.");
   const next = apply(current);
   await upsertDoc("orders", { id: next.id, number: next.number, status: next.status, doc: next });
+}
+
+// The WhatsApp assistant has no signed-in person behind it, so on Supabase
+// these two read and write with the service key. WhatsApp has already
+// confirmed the number, so a customer only ever sees their own orders.
+export async function ordersForPhone(phone: string): Promise<Order[]> {
+  const wanted = digitsOnly(phone).slice(-9);
+  if (wanted.length < 9) return [];
+  const matches = (order: Order) => digitsOnly(order.phone).slice(-9) === wanted;
+  if (!isSupabaseConfigured()) {
+    const snapshot = await readFileStore();
+    return snapshot.orders.filter(matches).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }
+  const supabase = createServiceClient();
+  const { data, error } = await supabase.from("orders").select("doc").order("created_at", { ascending: false }).limit(500);
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((row) => row.doc as Order).filter(matches);
+}
+
+// A slip arrived on WhatsApp. A person still has to check it and mark the order paid.
+export async function recordPaymentSlip(orderId: string, messageId: string) {
+  const apply = (order: Order): Order => {
+    const payment = order.payment ?? { status: "awaiting", slipMessageIds: [], confirmedBy: "", confirmedAt: null };
+    if (payment.status === "paid" || payment.slipMessageIds.includes(messageId)) return order;
+    return {
+      ...order,
+      payment: { ...payment, status: "slip_received", slipMessageIds: [...payment.slipMessageIds, messageId] },
+      activities: [blankActivity("Payment slip received on WhatsApp. Check it and mark the order paid.", "whatsapp", false), ...order.activities],
+      updatedAt: new Date().toISOString(),
+    };
+  };
+  if (!isSupabaseConfigured()) {
+    await locked(async () => {
+      const snapshot = await readFileStore();
+      snapshot.orders = snapshot.orders.map((order) => (order.id === orderId ? apply(order) : order));
+      await writeFileStore(snapshot);
+    });
+    return;
+  }
+  const supabase = createServiceClient();
+  const { data, error } = await supabase.from("orders").select("doc").eq("id", orderId).maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) return;
+  const next = apply(data.doc as Order);
+  const { error: saveError } = await supabase.from("orders").update({ doc: next }).eq("id", orderId);
+  if (saveError) throw new Error(saveError.message);
 }
 
 export async function createInquiry(input: Omit<Inquiry, "id" | "createdAt" | "updatedAt" | "activities" | "status" | "staffNotes">): Promise<Inquiry> {

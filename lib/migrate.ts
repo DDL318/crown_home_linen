@@ -11,6 +11,19 @@ const mailDefaults = {
   sceneCaption: "",
 };
 
+const botDefaults = {
+  botEnabled: true,
+  openDays: "Mon,Tue,Wed,Thu,Fri,Sat",
+  openFrom: "09:00",
+  openTo: "17:00",
+  deliveryNote:
+    "Delivery is by lorry transport only. The customer arranges it with the transport service and pays the delivery charge to them when the parcel arrives. Crown's price covers the goods only. Customers can also collect from the shop.",
+  bankName: "HNB",
+  bankBranch: "Pettah",
+  bankAccountName: "CROWN",
+  bankAccountNumber: "",
+};
+
 export const defaultTemplates = (): EmailTemplate[] => [
   {
     id: "welcome",
@@ -34,7 +47,7 @@ export const defaultTemplates = (): EmailTemplate[] => [
 
 export function migrateSnapshot(input: StoreSnapshot): StoreSnapshot {
   const snapshot = input;
-  snapshot.settings = { ...mailDefaults, ...snapshot.settings };
+  snapshot.settings = { ...mailDefaults, ...botDefaults, ...snapshot.settings };
   snapshot.subscribers = snapshot.subscribers || [];
   snapshot.settings.logoUrl = snapshot.settings.logoUrl || "";
   snapshot.campaigns = snapshot.campaigns || [];
@@ -69,6 +82,10 @@ function mergeTemplates(current: EmailTemplate[] | undefined) {
 
 export function blankActivity(message: string, author: string, visible: boolean): Activity {
   return { id: crypto.randomUUID(), at: new Date().toISOString(), author, message, visible };
+}
+
+export function botSettings(settings: Partial<Settings>) {
+  return { ...botDefaults, ...settings };
 }
 
 export function mailSettings(settings: Settings) {

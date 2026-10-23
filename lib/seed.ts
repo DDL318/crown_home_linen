@@ -394,7 +394,7 @@ const settings: Settings = {
   phoneDisplay: "074 175 4141",
   address: "No. 07, 3rd Cross Street",
   city: "Colombo 11",
-  hours: "",
+  hours: "Monday to Saturday, 9 am to 5 pm",
   instagram: "https://instagram.com/crownbedsheets",
   currency: "LKR",
   gaMeasurementId: "",
@@ -411,6 +411,17 @@ const settings: Settings = {
   sceneAssetUrl: "",
   sceneYaw: 0,
   sceneCaption: "",
+  botEnabled: true,
+  openDays: "Mon,Tue,Wed,Thu,Fri,Sat",
+  openFrom: "09:00",
+  openTo: "17:00",
+  deliveryNote:
+    "Delivery is by lorry transport only. The customer arranges it with the transport service and pays the delivery charge to them when the parcel arrives. Crown's price covers the goods only. Customers can also collect from the shop.",
+  bankName: "HNB",
+  bankBranch: "Pettah",
+  bankAccountName: "CROWN",
+  // Typed in under Settings, so the account number is not kept in the code.
+  bankAccountNumber: "",
 };
 
 const banners: Banner[] = [
@@ -594,7 +605,7 @@ const sections: Section[] = [
     pageSlug: "shipping",
     type: "rich_text",
     title: "Delivery",
-    body: "Delivery is arranged on WhatsApp after your order is confirmed. We tell you the delivery cost and the expected day before you pay, because both depend on where the order is going and how much it weighs.\n\nYou can also collect from the shop at No. 07, 3rd Cross Street, Colombo 11. Message us first so the order is packed and waiting.\n\nFor wholesale orders, delivery is quoted with the order.",
+    body: "Orders go out by lorry transport. The price you pay Crown covers the goods only: you pay the delivery charge to the transport service when the parcel arrives. The charge and the day depend on the service, where the order is going, and how much it weighs.\n\nYou can also collect from the shop at No. 07, 3rd Cross Street, Colombo 11. Message us first so the order is packed and waiting.\n\nWholesale orders go the same way.",
     visible: true,
     sort: 1,
   },
@@ -632,11 +643,11 @@ const testimonials: Testimonial[] = [];
 
 const faqs: Faq[] = [
   { id: "faq-pay", question: "How do I pay?", answer: "You do not pay on this website. Send your order on WhatsApp; we confirm availability and the total, then tell you how to pay. Nothing is packed until you have agreed the total.", visible: true, sort: 1 },
-  { id: "faq-price", question: "Will I be charged the price on the page?", answer: "The page shows Crown's retail price for each size. Delivery, if you need it, and any wholesale price for larger quantities are confirmed on WhatsApp before you pay.", visible: true, sort: 2 },
+  { id: "faq-price", question: "Will I be charged the price on the page?", answer: "The page shows Crown's retail price for each size. Delivery is paid separately, to the lorry transport service when the parcel arrives. Wholesale prices for larger quantities are quoted on WhatsApp.", visible: true, sort: 2 },
   { id: "faq-wholesale", question: "Do you sell wholesale?", answer: "Yes. Crown is an importer and wholesale dealer. Shops, hotels, and guest houses can send a list with items, sizes, and quantities from the Wholesale page or on WhatsApp, and we reply with wholesale prices.", visible: true, sort: 3 },
   { id: "faq-size", question: "Which bed sheet size do I need?", answer: "Each set is a bed sheet with two pillow covers. Sheet sizes are 90×90, 90×100, and 100×110 inches. The size guide lists every size in inches and centimetres. If you are unsure, send us your mattress size on WhatsApp and we will tell you which set fits.", visible: true, sort: 4 },
   { id: "faq-colours", question: "Can I choose the colour?", answer: "Coloured towels, sheet sets, pillow covers, and duvets come in mixed colours that change with each shipment. Write the colour you would like in the order note, or ask on WhatsApp what is in stock today.", visible: true, sort: 5 },
-  { id: "faq-delivery", question: "Do you deliver?", answer: "Delivery is arranged on WhatsApp once your order is confirmed. We tell you the cost and the day before you pay. You can also collect from the shop.", visible: true, sort: 6 },
+  { id: "faq-delivery", question: "Do you deliver?", answer: "Yes, by lorry transport. You pay Crown for the goods, and pay the delivery charge to the transport service when the parcel arrives. You can also collect from the shop.", visible: true, sort: 6 },
   { id: "faq-ask", question: "Can I ask about an item without ordering?", answer: "Yes. Use Ask about this item on any product page, the contact form, or message 074 175 4141 on WhatsApp.", visible: true, sort: 7 },
   { id: "faq-track", question: "How do I check on my order?", answer: "Open Your orders and enter the order number (it starts with CHL-) and the phone number you used. You will see where the order is, from received to delivered.", visible: true, sort: 8 },
   { id: "faq-visit", question: "Can I visit the shop?", answer: "Yes. Crown is at No. 07, 3rd Cross Street, Colombo 11. Message us first if you would like something kept aside.", visible: true, sort: 9 },
@@ -737,7 +748,7 @@ const orders: Order[] = [
     address: "Sample Road",
     city: "Kandy",
     notes: "Six rooms. Please confirm delivery cost to Kandy.",
-    publicNote: "Packed. Courier details sent on WhatsApp.",
+    publicNote: "Packed. Lorry transport details sent on WhatsApp.",
     items: [
       line("crown-bss-white", { Size: "100×110" }, 6),
       line("crown-mattress-protector", { Size: "72×78" }, 6),

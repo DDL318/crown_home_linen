@@ -23,6 +23,7 @@ import {
   updateOrderAction,
   uploadImageAction,
 } from "@/app/actions/admin";
+import { markPaidAction } from "@/app/actions/whatsapp";
 import { blankSection } from "@/lib/defaults";
 import { inquiryMessage, orderMessage, whatsappUrl } from "@/lib/format";
 import type {
@@ -68,6 +69,16 @@ export function SettingsForm({
     ["footerNote", "Footer note"],
     ["metaTitle", "Search title"],
     ["metaDescription", "Search description"],
+  ];
+  const botFields: [keyof Settings, string][] = [
+    ["openDays", "Days a person is at the shop"],
+    ["openFrom", "Opens at (24-hour, e.g. 09:00)"],
+    ["openTo", "Closes at (24-hour, e.g. 17:00)"],
+    ["deliveryNote", "What the assistant says about delivery"],
+    ["bankName", "Bank"],
+    ["bankBranch", "Branch"],
+    ["bankAccountName", "Account name"],
+    ["bankAccountNumber", "Account number"],
   ];
   return (
     <div className="max-w-3xl space-y-4">
@@ -178,6 +189,46 @@ export function SettingsForm({
         out through Resend when RESEND_API_KEY is set. The from address must be
         a domain you have verified there.
       </p>
+      <h2 className="pt-6 font-serif text-3xl">WhatsApp assistant</h2>
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={draft.botEnabled}
+          onChange={(event) =>
+            setDraft({ ...draft, botEnabled: event.target.checked })
+          }
+        />
+        Let the assistant answer the hotline
+      </label>
+      <p className="-mt-2 text-xs leading-5 text-muted">
+        Off means every message waits for a person. The hours below are when
+        the assistant tells customers a person will reply. Days are short
+        names separated by commas: Mon,Tue,Wed,Thu,Fri,Sat. The bank details
+        are sent to every customer who orders on WhatsApp; until the account
+        number is filled in, the assistant hands those chats to a person.
+      </p>
+      {botFields.map(([key, label]) => (
+        <label key={key} className="block text-sm">
+          {label}
+          {key === "deliveryNote" ? (
+            <textarea
+              className="field mt-1 min-h-24"
+              value={String(draft[key] ?? "")}
+              onChange={(event) =>
+                setDraft({ ...draft, [key]: event.target.value })
+              }
+            />
+          ) : (
+            <input
+              className="field mt-1"
+              value={String(draft[key] ?? "")}
+              onChange={(event) =>
+                setDraft({ ...draft, [key]: event.target.value })
+              }
+            />
+          )}
+        </label>
+      ))}
       <label className="block text-sm">
         From address
         <input
@@ -1333,11 +1384,13 @@ export function OrderDesk({
   currency,
   whatsappNumber,
   storeName,
+  chatHref,
 }: {
   order: Order;
   currency: string;
   whatsappNumber: string;
   storeName: string;
+  chatHref?: string;
 }) {
   const [status, setStatus] = useState(order.status);
   const [staffNotes, setStaffNotes] = useState(order.staffNotes);
@@ -1345,16 +1398,83 @@ export function OrderDesk({
   const [activity, setActivity] = useState("");
   const [showNote, setShowNote] = useState(false);
   const [notify, setNotify] = useState(Boolean(order.email));
+  const [whatsapp, setWhatsapp] = useState(Boolean(order.phone));
   const [message, setMessage] = useState("");
-  const link = whatsappUrl(
-    whatsappNumber,
-    orderMessage(order, { storeName, currency }),
-  );
+  const router = useRouter();
+  const payment = order.payment;
   return (
     <div className="max-w-3xl space-y-4">
-      <a className="btn-ink" href={link} target="_blank" rel="noreferrer">
-        Open WhatsApp
-      </a>
+      {chatHref ? (
+        <a className="btn-ink" href={chatHref}>
+          Open the WhatsApp chat
+        </a>
+      ) : (
+        <a
+          className="btn-ink"
+          href={whatsappUrl(whatsappNumber, orderMessage(order, { storeName, currency }))}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Open WhatsApp
+        </a>
+      )}
+      {payment ? (
+        <div className="border border-line bg-white p-4 text-sm">
+          <p>
+            Bank transfer:{" "}
+            <strong>
+              {payment.status === "paid"
+                ? "paid"
+                : payment.status === "slip_received"
+                  ? "slip received, check it"
+                  : "awaiting payment"}
+            </strong>
+            {payment.confirmedBy ? ` · checked by ${payment.confirmedBy}` : ""}
+          </p>
+          {payment.slipMessageIds.length ? (
+            <div className="mt-3 flex flex-wrap gap-3">
+              {payment.slipMessageIds.map((id) => (
+                <a
+                  key={id}
+                  href={`/api/admin/whatsapp/media/${encodeURIComponent(id)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <img
+                    src={`/api/admin/whatsapp/media/${encodeURIComponent(id)}`}
+                    alt="Payment slip"
+                    className="h-32 w-auto border border-line object-contain"
+                  />
+                </a>
+              ))}
+            </div>
+          ) : null}
+          {payment.status !== "paid" ? (
+            <button
+              type="button"
+              className="btn-line mt-3"
+              onClick={() => {
+                if (!window.confirm(`Mark ${order.number} paid? Check the slip against the bank first.`)) return;
+                void markPaidAction(order.id).then((result) => {
+                  if ("error" in result && typeof result.error === "string") setMessage(result.error);
+                  else {
+                    // Mark paid also confirms a new order. Keep the form in step, or Save would undo it.
+                    if (status === "new" || status === "accepted") setStatus("confirmed");
+                    setMessage(
+                      result.whatsapp === "sent"
+                        ? "Marked paid, and the customer was told on WhatsApp."
+                        : `Marked paid. WhatsApp: ${result.whatsapp}`,
+                    );
+                    router.refresh();
+                  }
+                });
+              }}
+            >
+              Mark paid
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       <label className="block text-sm">
         Status
         <select
@@ -1417,6 +1537,16 @@ export function OrderDesk({
         />{" "}
         Email the customer about this status
       </label>
+      {order.phone ? (
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={whatsapp}
+            onChange={(event) => setWhatsapp(event.target.checked)}
+          />{" "}
+          Send the customer a WhatsApp update when the status changes
+        </label>
+      ) : null}
       <button
         type="button"
         className="btn-ink"
@@ -1428,12 +1558,18 @@ export function OrderDesk({
             activity,
             activityVisible: showNote,
             notify,
+            whatsapp,
           }).then((result) => {
             if ("error" in result && typeof result.error === "string")
               setMessage(result.error);
-            else if ("emailed" in result && result.emailed)
-              setMessage("Saved, and the letter was sent.");
-            else setMessage("Saved. The customer can see this on Your orders.");
+            else {
+              const parts = ["Saved."];
+              if ("emailed" in result && result.emailed) parts.push("The letter was sent.");
+              if ("whatsapp" in result && result.whatsapp)
+                parts.push(result.whatsapp === "sent" ? "The WhatsApp update was sent." : `WhatsApp: ${result.whatsapp}`);
+              if (parts.length === 1) parts.push("The customer can see this on Your orders.");
+              setMessage(parts.join(" "));
+            }
           })
         }
       >

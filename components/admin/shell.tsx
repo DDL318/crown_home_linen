@@ -9,6 +9,7 @@ const links = [
   ["/admin/products", "Pieces"],
   ["/admin/categories", "Collections"],
   ["/admin/orders", "Orders"],
+  ["/admin/whatsapp", "WhatsApp"],
   ["/admin/inquiries", "Inquiries"],
   ["/admin/customers", "Customers"],
   ["/admin/mail", "Letters"],
@@ -21,7 +22,12 @@ const links = [
   ["/admin/settings", "Settings"],
 ];
 
-export function Shell({ email, children }: { email: string; children: React.ReactNode }) {
+function Badge({ count }: { count?: number }) {
+  if (!count) return null;
+  return <span className="ml-2 inline-block min-w-5 bg-gold-strap px-1.5 text-center text-xs text-ink">{count}</span>;
+}
+
+export function Shell({ email, badges = {}, children }: { email: string; badges?: Record<string, number>; children: React.ReactNode }) {
   const pathname = usePathname();
 
   return (
@@ -45,6 +51,7 @@ export function Shell({ email, children }: { email: string; children: React.Reac
                 }`}
               >
                 {label}
+                <Badge count={badges[href]} />
               </Link>
             );
           })}
@@ -86,6 +93,7 @@ export function Shell({ email, children }: { email: string; children: React.Reac
                 }`}
               >
                 {label}
+                <Badge count={badges[href]} />
               </Link>
             );
           })}

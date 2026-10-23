@@ -198,9 +198,17 @@ export async function deleteFaqAction(id: string) {
   return { ok: true as const };
 }
 
-export async function updateOrderAction(id: string, patch: { status?: Order["status"]; staffNotes?: string; publicNote?: string; activity?: string; activityVisible?: boolean; notify?: boolean }) {
+export async function updateOrderAction(id: string, patch: { status?: Order["status"]; staffNotes?: string; publicNote?: string; activity?: string; activityVisible?: boolean; notify?: boolean; whatsapp?: boolean }) {
   const session = await gate();
+  const before = (await getSnapshot()).orders.find((item) => item.id === id);
   await updateOrder(id, { ...patch, author: session.email });
+  let whatsapp = "";
+  if (patch.whatsapp && patch.status && before && patch.status !== before.status) {
+    const { sendOrderAlert } = await import("@/lib/whatsapp/alerts");
+    const snapshot = await getSnapshot();
+    const sent = await sendOrderAlert({ ...before, status: patch.status }, patch.status, snapshot.settings).catch((error: Error) => ({ ok: false as const, error: error.message }));
+    whatsapp = sent.ok ? "sent" : sent.error;
+  }
   let emailed = false;
   if (patch.notify && patch.status) {
     const { fillTemplate, letterHtml, sendEmail } = await import("@/lib/mail");
@@ -231,7 +239,7 @@ export async function updateOrderAction(id: string, patch: { status?: Order["sta
     }
   }
   refresh();
-  return { ok: true as const, emailed };
+  return { ok: true as const, emailed, whatsapp };
 }
 
 export async function updateInquiryAction(id: string, patch: { status?: Inquiry["status"]; staffNotes?: string; activity?: string }) {

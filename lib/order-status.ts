@@ -5,7 +5,7 @@ export const ORDER_FLOW: { id: OrderStatus; label: string; detail: string }[] = 
   { id: "accepted", label: "Accepted", detail: "We have accepted the order and are checking stock." },
   { id: "confirmed", label: "Confirmed", detail: "Items, total, and delivery are agreed." },
   { id: "packed", label: "Packed", detail: "Packed and ready for delivery or collection." },
-  { id: "shipped", label: "On the way", detail: "With the courier, on its way to you." },
+  { id: "shipped", label: "On the way", detail: "With the lorry transport service. Pay them the delivery charge when it arrives." },
   { id: "fulfilled", label: "Delivered", detail: "Delivered or collected. Thank you." },
 ];
 

@@ -4,6 +4,8 @@ export type SubscriberStatus = "active" | "unsubscribed";
 export type CampaignStatus = "draft" | "sending" | "sent";
 export type DeliveryStatus = "sent" | "failed" | "skipped";
 export type InquiryStatus = "new" | "in_progress" | "resolved";
+// Bank transfer only: the customer sends a slip on WhatsApp and a person checks it.
+export type PaymentStatus = "awaiting" | "slip_received" | "paid";
 export type InquiryType = "contact" | "product" | "newsletter" | "order" | "wholesale";
 export type EventType =
   | "page_view"
@@ -226,6 +228,16 @@ export type Settings = {
   sceneAssetUrl: string;
   sceneYaw: number;
   sceneCaption: string;
+  // The WhatsApp assistant. It answers 24/7 and says when a person will reply.
+  botEnabled: boolean;
+  openDays: string;
+  openFrom: string;
+  openTo: string;
+  deliveryNote: string;
+  bankName: string;
+  bankBranch: string;
+  bankAccountName: string;
+  bankAccountNumber: string;
 };
 
 export type Activity = {
@@ -264,9 +276,20 @@ export type Order = {
   subtotal: number;
   status: OrderStatus;
   sourcePath: string;
+  // Orders taken by the WhatsApp assistant say so. Website orders leave it unset.
+  channel?: "web" | "whatsapp";
+  payment?: OrderPayment;
   activities: Activity[];
   createdAt: string;
   updatedAt: string;
+};
+
+export type OrderPayment = {
+  status: PaymentStatus;
+  // WhatsApp message ids of the slips the customer sent.
+  slipMessageIds: string[];
+  confirmedBy: string;
+  confirmedAt: string | null;
 };
 
 export type Inquiry = {
