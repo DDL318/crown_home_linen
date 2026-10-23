@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Crown WhatsApp profile picture</title>
+<!--
+  WhatsApp profile picture, 1080 x 1080. WhatsApp crops it to a circle, so
+  everything sits inside the centre circle, framed by a double gold ring.
+  Ivory ground, the brighter alternative to the navy version (Crown content engine rules).
+  Render: chrome --headless=new --screenshot=crown-whatsapp-profile-ivory.png
+          --window-size=1080,1080 --hide-scrollbars profile.html
+-->
+<style>
+  html, body { margin: 0; width: 1080px; height: 1080px; overflow: hidden; }
+  body {
+    background: radial-gradient(115% 75% at 50% 4%, #FFFEFA, #FAF7F0 46%, #F3EEE2);
+    font-family: "Palatino Linotype", "TeX Gyre Pagella", Palatino, serif;
+    position: relative;
+  }
+  /* Double ring: a 3px gold band, and a gold hairline 12px inside it. */
+  .ring, .hairline {
+    position: absolute; left: 50%; top: 50%; border-radius: 50%;
+    transform: translate(-50%, -50%); box-sizing: border-box;
+  }
+  .ring { width: 1004px; height: 1004px; border: 3px solid #C6A41F; }
+  .hairline { width: 974px; height: 974px; border: 1px solid rgba(198, 164, 31, .7); }
+  .stack {
+    position: absolute; left: 0; right: 0; top: 50%;
+    transform: translateY(-50%);
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .mark { width: 480px; display: block; filter: drop-shadow(0 6px 14px rgba(122, 99, 16, .18)); }
+  .word {
+    margin-top: 30px;
+    color: #172B4D; font-weight: 700; line-height: 1;
+    letter-spacing: .13em; text-indent: .13em; white-space: nowrap;
+  }
+  .rule {
+    margin-top: 30px; width: 150px; height: 2px;
+    background: linear-gradient(90deg, rgba(198, 164, 31, 0), #C6A41F 50%, rgba(198, 164, 31, 0));
+  }
+  .strap, .place, .address {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 700;
+    text-transform: uppercase; white-space: nowrap; line-height: 1;
+  }
+  .strap { margin-top: 30px; font-size: 30px; letter-spacing: .2em; text-indent: .2em; color: #7A6310; }
+  .place { margin-top: 18px; font-size: 27px; letter-spacing: .36em; text-indent: .36em; color: #5A6280; }
+  /* The quietest line: smaller, set apart by a short gold dash above it. */
+  .dash { margin-top: 26px; width: 36px; height: 2px; background: #C6A41F; }
+  .address { margin-top: 22px; font-size: 21px; letter-spacing: .14em; text-indent: .14em; color: #172B4D; }
+</style>
+</head>
+<body>
+  <div class="ring"></div>
+  <div class="hairline"></div>
+  <div class="stack">
+    <img class="mark" src="crown-mark-deep.png" alt="">
+    <div class="word" id="word">CROWN</div>
+    <div class="rule"></div>
+    <div class="strap">Bedsheets · Towels · Sarongs</div>
+    <div class="place">Hotel quality</div>
+    <div class="dash"></div>
+    <div class="address">No. 07, 3rd Cross Street, Colombo 11</div>
+  </div>
+  <script>
+    // Size the wordmark so it is as wide as the crown above it.
+    const word = document.getElementById("word");
+    const target = document.querySelector(".mark").getBoundingClientRect().width;
+    let size = 100;
+    word.style.fontSize = size + "px";
+    for (let i = 0; i < 4; i++) {
+      size *= target / word.getBoundingClientRect().width;
+      word.style.fontSize = size.toFixed(1) + "px";
+    }
+    // Fit check: the clearance (px) between each element's farthest corner
+    // and the gold hairline. Read it with chrome --dump-dom; keep it >= 40.
+    const hairline = 974 / 2;
+    const clear = [...document.querySelectorAll(".stack > *")].map((el) => {
+      const r = el.getBoundingClientRect();
+      const far = Math.max(...[[r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom]].map(([x, y]) => Math.hypot(x - 540, y - 540)));
+      return `${el.className}:${Math.round(hairline - far)}`;
+    });
+    document.body.dataset.fit = clear.join(" ");
+  </script>
+</body>
+</html>

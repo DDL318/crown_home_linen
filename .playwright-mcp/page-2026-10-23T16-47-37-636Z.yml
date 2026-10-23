@@ -1,0 +1,49 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - 'heading "Sliding doors: how far should the halves travel?" [level=1] [ref=e3]'
+    - paragraph [ref=e4]: "All three use your choices: sliding doors, 2 seconds, letters of CROWN coming together, products cascading in. Only the distance the two crown halves travel differs. Press Play, or Play all three together."
+  - button "Play all three together" [ref=e6] [cursor=pointer]
+  - generic [ref=e7]:
+    - heading "Three distances" [level=2] [ref=e8]
+    - paragraph [ref=e9]: Same sliding doors, three different distances.
+    - generic [ref=e10]:
+      - generic [ref=e11]:
+        - heading "1 · Short glide and fade" [level=3] [ref=e12]
+        - paragraph [ref=e13]: Each half glides a little way out and fades. Quiet and subtle.
+        - generic [ref=e14]:
+          - generic [ref=e15]: Everything at Crown
+          - generic [ref=e28]:
+            - generic [ref=e29]: CROWN
+            - generic [ref=e31]: Specialists in bedsheets and towels
+            - generic [ref=e32]: Importers and wholesale dealers in textiles · Colombo 11
+            - generic [ref=e33]: Shop now →
+        - generic [ref=e34]:
+          - button "Play" [ref=e35] [cursor=pointer]
+          - button "Reset" [ref=e36] [cursor=pointer]
+      - generic [ref=e37]:
+        - heading "2 · Halfway, then fade" [level=3] [ref=e38]
+        - paragraph [ref=e39]: The halves slide clearly apart, then fade as the shop appears.
+        - generic [ref=e40]:
+          - generic [ref=e41]: Everything at Crown
+          - generic [ref=e54]:
+            - generic [ref=e55]: CROWN
+            - generic [ref=e57]: Specialists in bedsheets and towels
+            - generic [ref=e58]: Importers and wholesale dealers in textiles · Colombo 11
+            - generic [ref=e59]: Shop now →
+        - generic [ref=e60]:
+          - button "Play" [ref=e61] [cursor=pointer]
+          - button "Reset" [ref=e62] [cursor=pointer]
+      - generic [ref=e63]:
+        - heading "3 · All the way to the edges" [level=3] [ref=e64]
+        - paragraph [ref=e65]: Each half slides right off the sides of the screen, like doors fully opening.
+        - generic [ref=e66]:
+          - generic [ref=e67]: Everything at Crown
+          - generic [ref=e80]:
+            - generic [ref=e81]: CROWN
+            - generic [ref=e83]: Specialists in bedsheets and towels
+            - generic [ref=e84]: Importers and wholesale dealers in textiles · Colombo 11
+            - generic [ref=e85]: Shop now →
+        - generic [ref=e86]:
+          - button "Play" [ref=e87] [cursor=pointer]
+          - button "Reset" [ref=e88] [cursor=pointer]
+  - contentinfo [ref=e89]: This is a demo page only. Nothing on the website changes until you choose.

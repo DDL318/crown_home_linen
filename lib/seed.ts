@@ -12,6 +12,7 @@ import type {
   NavItem,
   Order,
   Product,
+  ProductImage,
   ProductOption,
   ProductVariant,
   Section,
@@ -57,17 +58,18 @@ function makeVariants(productId: string, sku: string, options: ProductOption[], 
 
 type ProductInput = Omit<Product, "createdAt" | "updatedAt" | "variants" | "price" | "compareAtPrice" | "images" | "seoTitle"> & {
   prices: (selected: Record<string, string>) => number;
+  images?: ProductImage[];
 };
 
 function product(input: ProductInput): Product {
-  const { prices, ...rest } = input;
+  const { prices, images = [], ...rest } = input;
   const variants = makeVariants(rest.id, rest.sku, rest.options, prices);
   return {
     ...rest,
     variants,
     price: Math.min(...variants.map((variant) => variant.price)),
     compareAtPrice: null,
-    images: [],
+    images,
     seoTitle: rest.title,
     createdAt: NOW,
     updatedAt: NOW,
@@ -81,7 +83,7 @@ const categories: Category[] = [
     id: "cat-bedsheets",
     name: "Bedsheets",
     slug: "bedsheets",
-    description: "Bed sheet sets with two pillow covers, in white or colours, from 90×90 to 100×110 inches.",
+    description: "Bed sheet sets with two pillow covers in white or colours, 90×90 to 100×110 inches, and striped sheets on their own in 45×80 and 50×80.",
     imageUrl: "",
     imageAlt: "",
     sort: 1,
@@ -163,6 +165,32 @@ const products: Product[] = [
     status: "active",
     seoDescription: "Coloured bed sheet set with two pillow covers, 90×90 to 100×110 inches, from Crown, Colombo 11. Order on WhatsApp.",
     sort: 2,
+  }),
+  // Added 23 Oct 2026 from the owner's shelf photo. Every colour shows the
+  // stack for now; give a variant its own imageUrl once each colour is shot.
+  product({
+    id: "crown-striped-sheet",
+    title: "Striped Bed Sheet",
+    slug: "striped-bed-sheet",
+    shortDescription: "The striped bed sheet usually given to monks in a pirikara offering at a dāna.",
+    description:
+      "The striped bed sheet families usually give to monks as part of a pirikara offering at a dāna or almsgiving.\nSheet only, in seven colours: 45×80 for a single bed or 50×80 for a double.",
+    sku: "CR-BSH-STR",
+    categoryId: "cat-bedsheets",
+    options: [
+      { name: "Colour", values: ["Black", "Blue", "Brown", "Orange", "Pink", "Purple", "Teal"] },
+      { name: "Size", values: ["45×80", "50×80"] },
+    ],
+    prices: bySize({ "45×80": 600, "50×80": 650 }),
+    images: [{ id: "crown-striped-sheet-stack", url: "/images/products/striped-bed-sheet.jpg", alt: "A stack of striped bed sheets in black, blue, brown, orange, pink, purple, and teal on the shelf at Crown", sort: 0 }],
+    material: "Striped bed sheet, sheet only (no pillow covers)",
+    care: careSheet,
+    dimensions: "45×80 in (114×203 cm) single, or 50×80 in (127×203 cm) double.",
+    featured: false,
+    bestseller: false,
+    status: "active",
+    seoDescription: "Striped bed sheet for pirikara offerings to monks: 45×80 in single or 50×80 in double, seven colours, from Crown, Colombo 11.",
+    sort: 14,
   }),
   product({
     id: "crown-white-towel",

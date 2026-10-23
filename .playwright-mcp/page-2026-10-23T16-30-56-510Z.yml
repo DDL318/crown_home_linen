@@ -1,0 +1,24 @@
+- generic [active] [ref=f8e1]:
+  - main [ref=f8e2]:
+    - region "Crown" [ref=f8e4]:
+      - generic [ref=f8e5]:
+        - link "Open the shop" [ref=f8e6] [cursor=pointer]:
+          - /url: /shop
+        - generic [ref=f8e8]:
+          - heading "CROWN — Specialists in bedsheets and towels" [level=1] [ref=f8e9]:
+            - text: CROWN
+            - generic [ref=f8e10]: — Specialists in bedsheets and towels
+          - paragraph [ref=f8e12]: Specialists in bedsheets and towels
+          - paragraph [ref=f8e13]: Importers and wholesale dealers in textiles · Colombo 11
+          - link "Shop now" [ref=f8e15] [cursor=pointer]:
+            - /url: /shop
+      - navigation "More" [ref=f8e18]:
+        - link "074 175 4141" [ref=f8e19] [cursor=pointer]:
+          - /url: https://wa.me/94741754141?text=Hello%20Crown%2C%20I%20would%20like%20to%20ask%20about%20an%20item.
+        - link "Wholesale" [ref=f8e22] [cursor=pointer]:
+          - /url: /wholesale
+        - link "About" [ref=f8e23] [cursor=pointer]:
+          - /url: /about
+        - link "Visit the shop" [ref=f8e24] [cursor=pointer]:
+          - /url: /contact
+  - button "Open Next.js Dev Tools" [ref=f8e30] [cursor=pointer]

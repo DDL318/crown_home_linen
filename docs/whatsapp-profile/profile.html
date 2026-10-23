@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Crown WhatsApp profile picture</title>
+<!--
+  WhatsApp profile picture, 1080 x 1080. WhatsApp crops it to a circle, so
+  everything sits inside the centre circle, framed by a double gold ring.
+  Navy ground for a pure-brand piece (Crown content engine rules).
+  Render: chrome --headless=new --screenshot=crown-whatsapp-profile.png
+          --window-size=1080,1080 --hide-scrollbars profile.html
+-->
+<style>
+  html, body { margin: 0; width: 1080px; height: 1080px; overflow: hidden; }
+  body {
+    background: radial-gradient(122% 68% at 50% 40%, #2C4878, #1B3157 38%, #101F38 74%, #0A1425);
+    font-family: "Palatino Linotype", "TeX Gyre Pagella", Palatino, serif;
+    position: relative;
+  }
+  /* Double ring: a 3px gold band, and a gold hairline 12px inside it. */
+  .ring, .hairline {
+    position: absolute; left: 50%; top: 50%; border-radius: 50%;
+    transform: translate(-50%, -50%); box-sizing: border-box;
+  }
+  .ring { width: 1004px; height: 1004px; border: 3px solid #C6A41F; }
+  .hairline { width: 974px; height: 974px; border: 1px solid rgba(230, 197, 88, .75); }
+  .stack {
+    position: absolute; left: 0; right: 0; top: 50%;
+    transform: translateY(-50%);
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .mark { width: 480px; display: block; filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .35)); }
+  .word {
+    margin-top: 30px;
+    color: #FBF8F1; font-weight: 700; line-height: 1;
+    letter-spacing: .13em; text-indent: .13em; white-space: nowrap;
+  }
+  .rule {
+    margin-top: 30px; width: 150px; height: 2px;
+    background: linear-gradient(90deg, rgba(198, 164, 31, 0), #E6C558 50%, rgba(198, 164, 31, 0));
+  }
+  .strap, .place {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 700;
+    text-transform: uppercase; white-space: nowrap; line-height: 1;
+  }
+  .strap { margin-top: 30px; font-size: 30px; letter-spacing: .2em; text-indent: .2em; color: #E6C558; }
+  .place { margin-top: 18px; font-size: 27px; letter-spacing: .36em; text-indent: .36em; color: #AFC0D8; }
+</style>
+</head>
+<body>
+  <div class="ring"></div>
+  <div class="hairline"></div>
+  <div class="stack">
+    <img class="mark" src="crown-mark.png" alt="">
+    <div class="word" id="word">CROWN</div>
+    <div class="rule"></div>
+    <div class="strap">Bedsheets · Towels · Sarongs</div>
+    <div class="place">Hotel quality</div>
+  </div>
+  <script>
+    // Size the wordmark so it is as wide as the crown above it.
+    const word = document.getElementById("word");
+    const target = document.querySelector(".mark").getBoundingClientRect().width;
+    let size = 100;
+    word.style.fontSize = size + "px";
+    for (let i = 0; i < 4; i++) {
+      size *= target / word.getBoundingClientRect().width;
+      word.style.fontSize = size.toFixed(1) + "px";
+    }
+  </script>
+</body>
+</html>

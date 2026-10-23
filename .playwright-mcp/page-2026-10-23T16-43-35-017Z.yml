@@ -1,0 +1,116 @@
+- generic [active] [ref=f2e1]:
+  - banner [ref=f2e2]:
+    - 'heading "Crown front door: opening options" [level=1] [ref=f2e3]'
+    - paragraph [ref=f2e4]: Press Play on any phone to see the crown open into the shop. Press Reset to close it again (the letters of CROWN come together, as you chose). Use the speed buttons to change how long the opening takes. None of these use any flash of light.
+  - generic [ref=f2e5]:
+    - generic [ref=f2e6]: "Speed:"
+    - button "1 second" [ref=f2e7] [cursor=pointer]
+    - button "1.5 seconds" [pressed] [ref=f2e8] [cursor=pointer]
+    - button "2 seconds" [ref=f2e9] [cursor=pointer]
+    - button "Play all four together" [ref=f2e10] [cursor=pointer]
+  - generic [ref=f2e11]:
+    - heading "The four ways to open" [level=2] [ref=f2e12]
+    - paragraph [ref=f2e13]: Same front page, four different openings.
+    - generic [ref=f2e14]:
+      - generic [ref=f2e15]:
+        - heading "A · Doors open, soft dissolve" [level=3] [ref=f2e16]
+        - paragraph [ref=f2e17]: The halves swing open like doors while the navy page quietly dissolves into the shop.
+        - generic [ref=f2e18]:
+          - generic [ref=f2e19]: Everything at Crown
+          - generic [ref=f2e32]:
+            - generic [ref=f2e33]: CROWN
+            - generic [ref=f2e35]: Specialists in bedsheets and towels
+            - generic [ref=f2e36]: Importers and wholesale dealers in textiles · Colombo 11
+            - generic [ref=f2e37]: Shop now →
+        - generic [ref=f2e38]:
+          - button "Play" [ref=f2e39] [cursor=pointer]
+          - button "Reset" [ref=f2e40] [cursor=pointer]
+      - generic [ref=f2e41]:
+        - heading "B · Doors open into focus" [level=3] [ref=f2e42]
+        - paragraph [ref=f2e43]: The halves swing open; the shop behind starts soft and sharpens into focus, like the Claude logo in your video.
+        - generic [ref=f2e44]:
+          - generic [ref=f2e45]: Everything at Crown
+          - generic [ref=f2e58]:
+            - generic [ref=f2e59]: CROWN
+            - generic [ref=f2e61]: Specialists in bedsheets and towels
+            - generic [ref=f2e62]: Importers and wholesale dealers in textiles · Colombo 11
+            - generic [ref=f2e63]: Shop now →
+        - generic [ref=f2e64]:
+          - button "Play" [ref=f2e65] [cursor=pointer]
+          - button "Reset" [ref=f2e66] [cursor=pointer]
+      - generic [ref=f2e67]:
+        - heading "C · No doors, rise and fade" [level=3] [ref=f2e68]
+        - paragraph [ref=f2e69]: The crown and words lift away and fade; the shop rises gently into place.
+        - generic [ref=f2e70]:
+          - generic [ref=f2e71]: Everything at Crown
+          - generic [ref=f2e84]:
+            - generic [ref=f2e85]: CROWN
+            - generic [ref=f2e87]: Specialists in bedsheets and towels
+            - generic [ref=f2e88]: Importers and wholesale dealers in textiles · Colombo 11
+            - generic [ref=f2e89]: Shop now →
+        - generic [ref=f2e90]:
+          - button "Play" [ref=f2e91] [cursor=pointer]
+          - button "Reset" [ref=f2e92] [cursor=pointer]
+      - generic [ref=f2e93]:
+        - heading "D · Sliding doors" [level=3] [ref=f2e94]
+        - paragraph [ref=f2e95]: The two halves glide apart sideways and fade, and the shop appears through the gap.
+        - generic [ref=f2e96]:
+          - generic [ref=f2e97]: Everything at Crown
+          - generic [ref=f2e110]:
+            - generic [ref=f2e111]: CROWN
+            - generic [ref=f2e113]: Specialists in bedsheets and towels
+            - generic [ref=f2e114]: Importers and wholesale dealers in textiles · Colombo 11
+            - generic [ref=f2e115]: Shop now →
+        - generic [ref=f2e116]:
+          - button "Play" [ref=f2e117] [cursor=pointer]
+          - button "Reset" [ref=f2e118] [cursor=pointer]
+  - generic [ref=f2e119]:
+    - heading "Speed comparison" [level=2] [ref=f2e120]
+    - paragraph [ref=f2e121]:
+      - text: "One opening at all three speeds, side by side. Pick which opening to compare:"
+      - button "A" [pressed] [ref=f2e122] [cursor=pointer]
+      - button "B" [ref=f2e123] [cursor=pointer]
+      - button "C" [ref=f2e124] [cursor=pointer]
+      - button "D" [ref=f2e125] [cursor=pointer]
+      - button "Play the three speeds" [ref=f2e126] [cursor=pointer]
+    - generic [ref=f2e127]:
+      - generic [ref=f2e128]:
+        - heading "1 second" [level=3] [ref=f2e129]
+        - paragraph [ref=f2e130]: A · Doors open, soft dissolve
+        - generic [ref=f2e131]:
+          - generic [ref=f2e132]: Everything at Crown
+          - generic [ref=f2e145]:
+            - generic [ref=f2e146]: CROWN
+            - generic [ref=f2e148]: Specialists in bedsheets and towels
+            - generic [ref=f2e149]: Importers and wholesale dealers in textiles · Colombo 11
+            - generic [ref=f2e150]: Shop now →
+        - generic [ref=f2e151]:
+          - button "Play" [ref=f2e152] [cursor=pointer]
+          - button "Reset" [ref=f2e153] [cursor=pointer]
+      - generic [ref=f2e154]:
+        - heading "1.5 seconds" [level=3] [ref=f2e155]
+        - paragraph [ref=f2e156]: A · Doors open, soft dissolve
+        - generic [ref=f2e157]:
+          - generic [ref=f2e158]: Everything at Crown
+          - generic [ref=f2e171]:
+            - generic [ref=f2e172]: CROWN
+            - generic [ref=f2e174]: Specialists in bedsheets and towels
+            - generic [ref=f2e175]: Importers and wholesale dealers in textiles · Colombo 11
+            - generic [ref=f2e176]: Shop now →
+        - generic [ref=f2e177]:
+          - button "Play" [ref=f2e178] [cursor=pointer]
+          - button "Reset" [ref=f2e179] [cursor=pointer]
+      - generic [ref=f2e180]:
+        - heading "2 seconds" [level=3] [ref=f2e181]
+        - paragraph [ref=f2e182]: A · Doors open, soft dissolve
+        - generic [ref=f2e183]:
+          - generic [ref=f2e184]: Everything at Crown
+          - generic [ref=f2e197]:
+            - generic [ref=f2e198]: CROWN
+            - generic [ref=f2e200]: Specialists in bedsheets and towels
+            - generic [ref=f2e201]: Importers and wholesale dealers in textiles · Colombo 11
+            - generic [ref=f2e202]: Shop now →
+        - generic [ref=f2e203]:
+          - button "Play" [ref=f2e204] [cursor=pointer]
+          - button "Reset" [ref=f2e205] [cursor=pointer]
+  - contentinfo [ref=f2e206]: This is a demo page only. Nothing on the website changes until you choose.
