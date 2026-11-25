@@ -24,6 +24,11 @@ const openingHours = {
   closes: "18:00",
 };
 
+// Crown's Google Business Profile and where the shop stands, so search engines
+// and AI assistants can tell the listing and this website are one business.
+const googleListing = "https://maps.google.com/?cid=8992000865711369184";
+const shopLocation = { "@type": "GeoCoordinates", latitude: 6.936458, longitude: 79.852884 };
+
 export async function generateMetadata(): Promise<Metadata> {
   const { settings } = await getStorefront();
   return {
@@ -83,11 +88,12 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       addressRegion: "Western Province",
       addressCountry: "LK",
     },
-    hasMap: mapsUrl(settings),
+    hasMap: googleListing,
+    geo: shopLocation,
     areaServed: { "@type": "Country", name: "Sri Lanka" },
     openingHoursSpecification: [openingHours],
     knowsAbout: ["Bed sheets", "Towels", "Pillows", "Duvets", "Mattress protectors", "Wholesale bed linen", "Hotel linen"],
-    ...(settings.instagram ? { sameAs: [settings.instagram] } : {}),
+    sameAs: [googleListing, ...(settings.instagram ? [settings.instagram] : [])],
   };
 
   return (
