@@ -7,12 +7,22 @@ import { NewsletterPopup } from "@/components/store/newsletter-popup";
 import { PageFade } from "@/components/store/page-fade";
 import { PlateGradients } from "@/components/store/product-plate";
 import { mapsUrl, telUrl } from "@/components/store/sections";
-import { activeProducts, lowestPrice, navItems } from "@/lib/catalog";
-import { whatsappUrl } from "@/lib/format";
+import { activeProducts, lowestPrice, navItems, priceRange } from "@/lib/catalog";
+import { formatMoney, whatsappUrl } from "@/lib/format";
 import { getStorefront } from "@/lib/repo";
 import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
+
+const dayNames: Record<string, string> = {
+  Mon: "Monday",
+  Tue: "Tuesday",
+  Wed: "Wednesday",
+  Thu: "Thursday",
+  Fri: "Friday",
+  Sat: "Saturday",
+  Sun: "Sunday",
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   const { settings } = await getStorefront();
@@ -49,23 +59,40 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   }));
   const chat = whatsappUrl(settings.whatsappNumber, settings.whatsappGreeting);
   const base = siteUrl();
+  // "Crown" alone matches countless businesses, so search engines and AI
+  // assistants also get the fuller names people use for the shop.
+  const prices = activeProducts(snapshot).flatMap((product) => Object.values(priceRange(product))).filter((price) => price > 0);
+  const openDays = settings.openDays
+    .split(",")
+    .map((day) => dayNames[day.trim()])
+    .filter(Boolean);
   const business = {
     "@context": "https://schema.org",
-    "@type": "Store",
+    "@type": "HomeGoodsStore",
     "@id": `${base}/#store`,
     name: settings.storeName,
+    alternateName: [`${settings.storeName} Home Linen`, `${settings.storeName} Bedsheets`, `${settings.storeName} ${settings.city}`],
     description: settings.metaDescription,
     url: base,
     logo: `${base}/images/brand/crown-mark.png`,
     image: `${base}/og.png`,
-    telephone: settings.phoneDisplay,
-    priceRange: "LKR",
+    telephone: telUrl(settings.phoneDisplay).replace("tel:", ""),
+    ...(prices.length ? { priceRange: `${formatMoney(Math.min(...prices), settings.currency)} – ${formatMoney(Math.max(...prices), settings.currency)}` } : {}),
+    currenciesAccepted: settings.currency,
+    paymentAccepted: "Bank transfer",
     address: {
       "@type": "PostalAddress",
       streetAddress: settings.address,
       addressLocality: settings.city,
+      addressRegion: "Western Province",
       addressCountry: "LK",
     },
+    hasMap: mapsUrl(settings),
+    areaServed: { "@type": "Country", name: "Sri Lanka" },
+    ...(openDays.length && settings.openFrom && settings.openTo
+      ? { openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: openDays, opens: settings.openFrom, closes: settings.openTo }] }
+      : {}),
+    knowsAbout: ["Bed sheets", "Towels", "Pillows", "Duvets", "Mattress protectors", "Wholesale bed linen", "Hotel linen"],
     ...(settings.instagram ? { sameAs: [settings.instagram] } : {}),
   };
 
