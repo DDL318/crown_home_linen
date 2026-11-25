@@ -422,7 +422,7 @@ const settings: Settings = {
   phoneDisplay: "074 175 4141",
   address: "No. 07, 3rd Cross Street",
   city: "Colombo 11",
-  hours: "Monday to Saturday, 9 am to 5 pm",
+  hours: "Monday to Saturday, 9 am to 6 pm",
   instagram: "https://instagram.com/crownbedsheets",
   currency: "LKR",
   gaMeasurementId: "",
@@ -442,7 +442,7 @@ const settings: Settings = {
   botEnabled: true,
   openDays: "Mon,Tue,Wed,Thu,Fri,Sat",
   openFrom: "09:00",
-  openTo: "17:00",
+  openTo: "18:00",
   deliveryNote:
     "Delivery is by lorry transport only. The customer arranges it with the transport service and pays the delivery charge to them when the parcel arrives. Crown's price covers the goods only. Customers can also collect from the shop.",
   bankName: "HNB",

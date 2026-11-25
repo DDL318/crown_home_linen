@@ -92,7 +92,7 @@ Keep the service role key and tokens secret. They never go in the code.
 
 Under Settings > WhatsApp assistant, type the HNB account number. Until it is
 there, the assistant hands every order to a person instead of sending bank
-details. Check the hours (Mon to Sat, 09:00 to 17:00) and the delivery note.
+details. Check the hours (Mon to Sat, 09:00 to 18:00) and the delivery note.
 
 ### 7. Submit the order update template
 

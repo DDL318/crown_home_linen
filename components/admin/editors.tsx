@@ -73,7 +73,7 @@ export function SettingsForm({
   const botFields: [keyof Settings, string][] = [
     ["openDays", "Days a person is at the shop"],
     ["openFrom", "Opens at (24-hour, e.g. 09:00)"],
-    ["openTo", "Closes at (24-hour, e.g. 17:00)"],
+    ["openTo", "Closes at (24-hour, e.g. 18:00)"],
     ["deliveryNote", "What the assistant says about delivery"],
     ["bankName", "Bank"],
     ["bankBranch", "Branch"],

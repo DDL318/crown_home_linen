@@ -15,7 +15,7 @@ const botDefaults = {
   botEnabled: true,
   openDays: "Mon,Tue,Wed,Thu,Fri,Sat",
   openFrom: "09:00",
-  openTo: "17:00",
+  openTo: "18:00",
   deliveryNote:
     "Delivery is by lorry transport only. The customer arranges it with the transport service and pays the delivery charge to them when the parcel arrives. Crown's price covers the goods only. Customers can also collect from the shop.",
   bankName: "HNB",

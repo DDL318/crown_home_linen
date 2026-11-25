@@ -44,7 +44,7 @@ export function shopStatus(now: Date, settings: Pick<Settings, "openDays" | "ope
   const { day, minutes } = colomboParts(now);
   const days = parseOpenDays(settings.openDays);
   const from = toMinutes(settings.openFrom, 9 * 60);
-  const to = toMinutes(settings.openTo, 17 * 60);
+  const to = toMinutes(settings.openTo, 18 * 60);
   if (days.has(day) && minutes >= from && minutes < to) {
     return { open: true, summary: `Open now, until ${clock(to)} today.` };
   }
