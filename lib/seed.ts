@@ -473,6 +473,15 @@ const pages: CmsPage[] = [
   { slug: "returns", title: "Returns", seoTitle: "Returns and exchanges", seoDescription: "What to do if an item from Crown arrives damaged or is not what you ordered.", published: true, kind: "page" },
   { slug: "privacy", title: "Privacy", seoTitle: "Privacy", seoDescription: "What Crown keeps when you place an order, send a question, or join the letter list.", published: true, kind: "page" },
   { slug: "care", title: "Linen care", seoTitle: "Linen care", seoDescription: "How to wash towels, bed sheets, duvets, and waterproof protectors so they last.", published: true, kind: "page" },
+  {
+    slug: "bedsheets-towels-colombo",
+    title: "Bedsheets and towels in Colombo",
+    seoTitle: "Affordable bedsheets and towels in Pettah, Colombo 11: retail and wholesale prices",
+    seoDescription:
+      "Where to buy affordable bed sheets, towels, pillows, and duvets in Colombo: Crown, No. 07, 3rd Cross Street, Pettah, Colombo 11. Retail prices by size, wholesale for shops and hotels, order on WhatsApp 074 175 4141.",
+    published: true,
+    kind: "page",
+  },
 ];
 
 const highlights = [
@@ -627,6 +636,30 @@ const sections: Section[] = [
   },
 ];
 
+// A plain answer to "where can I buy bedsheets and towels in Colombo?", the
+// question people put to search engines and AI assistants. The price table
+// below it is the live size guide, so the prices never go stale.
+sections.push(
+  {
+    id: "sec-colombo-intro",
+    pageSlug: "bedsheets-towels-colombo",
+    type: "rich_text",
+    title: "Bedsheets and towels in Pettah, Colombo 11",
+    body:
+      "Crown is an importer and wholesale dealer in textiles at No. 07, 3rd Cross Street, Pettah, Colombo 11. For 25 years we have sold bed sheets, towels, pillows, duvets, and waterproof protectors to homes, shops, guest houses, and hotels, at retail and wholesale prices.\n\n" +
+      "Where to find us: No. 07, 3rd Cross Street, Colombo 11, in the Pettah textile streets. Open Monday to Saturday, 9 am to 6 pm.\n\n" +
+      "What we sell: bed sheet sets with two pillow covers in 90×90, 90×100, and 100×110 inches, in white and colours; striped bed sheets for pirikara; 100% cotton bath towels in white and colours; pool towels; serviettes; pillows; pillow covers; duvets and duvet covers; and waterproof pillow and mattress protectors.\n\n" +
+      "Retail prices: every item and size is listed below with its price in rupees. The price on the website is the price you pay for the goods.\n\n" +
+      "Wholesale prices: shops, hotels, guest houses, and resellers buying in dozens or bales get lower prices. Send your list on WhatsApp to 074 175 4141 and we reply with a quote.\n\n" +
+      "How to order: choose items on this website or send a message on WhatsApp. A person at Crown confirms stock and the total before you pay. Payment is by bank transfer.\n\n" +
+      "Delivery anywhere in Sri Lanka: orders go by lorry transport, and you pay the delivery charge to the transport service when the parcel arrives. You can also collect from the shop.",
+    visible: true,
+    sort: 1,
+  },
+  { id: "sec-colombo-prices", pageSlug: "bedsheets-towels-colombo", type: "size_guide", title: "Prices by size", subtitle: "Retail prices in rupees. Wholesale prices are quoted on WhatsApp.", visible: true, sort: 2 },
+  { id: "sec-colombo-visit", pageSlug: "bedsheets-towels-colombo", type: "visit", title: "Visit the shop in Pettah", subtitle: "Come and see the stock. Message us first if you would like something kept aside.", visible: true, sort: 3 },
+);
+
 // No customer reviews yet. Real ones can be added in the house book under Notes.
 const testimonials: Testimonial[] = [];
 
@@ -640,6 +673,8 @@ const faqs: Faq[] = [
   { id: "faq-ask", question: "Can I ask about an item without ordering?", answer: "Yes. Use Ask about this item on any product page, the contact form, or message 074 175 4141 on WhatsApp.", visible: true, sort: 7 },
   { id: "faq-track", question: "How do I check on my order?", answer: "Open Your orders and enter the order number (it starts with CHL-) and the phone number you used. You will see where the order is, from received to delivered.", visible: true, sort: 8 },
   { id: "faq-visit", question: "Can I visit the shop?", answer: "Yes. Crown is at No. 07, 3rd Cross Street, Colombo 11. Message us first if you would like something kept aside.", visible: true, sort: 9 },
+  { id: "faq-where", question: "Where can I buy affordable bedsheets and towels in Colombo?", answer: "At Crown, No. 07, 3rd Cross Street, Pettah, Colombo 11, open Monday to Saturday, 9 am to 6 pm. Crown is an importer and wholesale dealer, so bed sheet sets, cotton towels, pillows, and duvets are sold at retail prices to anyone and at wholesale prices for larger quantities. Every price is on the website, and you can order on WhatsApp at 074 175 4141.", visible: true, sort: 10 },
+  { id: "faq-hotel", question: "Do you supply bedsheets and towels to hotels and guest houses?", answer: "Yes. Hotels, guest houses, and shops across Sri Lanka buy their bed sheets, towels, pillows, duvets, and protectors from Crown at wholesale prices. Send a list of items, sizes, and quantities on WhatsApp and we reply with a quote.", visible: true, sort: 11 },
 ];
 
 const navigation: NavItem[] = [
@@ -663,6 +698,7 @@ const navigation: NavItem[] = [
   { id: "nav-f-delivery", label: "Delivery", href: "/pages/shipping", location: "footer_help", sort: 4, visible: true },
   { id: "nav-f-returns", label: "Returns", href: "/pages/returns", location: "footer_help", sort: 5, visible: true },
   { id: "nav-f-care", label: "Linen care", href: "/pages/care", location: "footer_help", sort: 6, visible: true },
+  { id: "nav-f-prices", label: "Prices in Colombo", href: "/pages/bedsheets-towels-colombo", location: "footer_help", sort: 7, visible: true },
 
   { id: "nav-f-about", label: "About Crown", href: "/about", location: "footer_company", sort: 1, visible: true },
   { id: "nav-f-wholesale", label: "Wholesale", href: "/wholesale", location: "footer_company", sort: 2, visible: true },
