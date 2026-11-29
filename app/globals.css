@@ -59,6 +59,15 @@ body {
   }
 
   /* Crown: headline filled with a gold gradient */
+  /* Text painted with background-clip only shows inside its box, and a tight
+     line height cuts off the tails of g, y and p. A little padding below,
+     taken back by the margin, gives them room without moving anything. */
+  .gold-text,
+  .gold-text-light {
+    padding-bottom: 0.16em;
+    margin-bottom: -0.16em;
+  }
+
   .gold-text {
     /* Headings on cream are navy; the gold arrives as the sheen. */
     background-image: linear-gradient(105deg, transparent 42%, rgba(222, 182, 72, 0.45) 50%, transparent 58%), linear-gradient(180deg, #2c4389 0%, #1a2b5f 55%, #121f4a 100%);

@@ -45,19 +45,40 @@ function slugOf(value: string) {
 // starts with the colour ("Blue folded.jpg" for Blue, never for Light Blue).
 // A piece sold by size only does the same with the size ("27x54 Spa
 // rolls.jpg" for 27×54).
+// With sizes and colours, "27x54 Blue folded.jpg" is preferred for 27×54 in
+// blue. The group photograph for a size, shown while the colour is on All,
+// is the first one named after the size but not after a colour
+// ("27x54 Spa rolls.jpg").
 function matchPhotos(product: Product): Product {
+  const named = (key: string) =>
+    product.images.find((item) => {
+      const name = photoName(item.url);
+      return name === key || name.startsWith(`${key}-`);
+    });
   const variants = product.variants.map((variant) => {
     const colour = variant.options[COLOUR];
     const size = variant.options[SIZE];
     if (variant.imageUrl || !(colour || size)) return variant;
-    const key = colour ? slugOf(colour) : slugOf(cleanSize(size).replace("×", "x"));
-    const image = product.images.find((item) => {
-      const name = photoName(item.url);
-      return name === key || name.startsWith(`${key}-`);
-    });
+    const image = colour ? (size && named(`${sizeKey(size)}-${slugOf(colour)}`)) || named(slugOf(colour)) : named(sizeKey(size));
     return image ? { ...variant, imageUrl: image.url } : variant;
   });
-  return { ...product, variants };
+  const colours = valuesOf(product, COLOUR).map(slugOf);
+  const sizes = colours.length ? valuesOf(product, SIZE) : [];
+  const groups = { ...product.optionImages?.[SIZE] };
+  for (const size of sizes) {
+    if (groups[size]) continue;
+    const image = product.images.find((item) => {
+      const name = photoName(item.url);
+      return name.startsWith(`${sizeKey(size)}-`) && !colours.some((colour) => name.slice(sizeKey(size).length + 1).startsWith(`${colour}-`));
+    });
+    if (image) groups[size] = image.url;
+  }
+  const optionImages = sizes.length ? { ...product.optionImages, [SIZE]: groups } : product.optionImages;
+  return { ...product, variants, optionImages };
+}
+
+function sizeKey(size: string) {
+  return slugOf(cleanSize(size).replace("×", "x"));
 }
 
 function valuesOf(product: Product, name: string) {
@@ -412,6 +433,29 @@ export function ProductForm({
         ) : (
           <p className="mt-6 text-sm text-muted">No sizes chosen: the piece is sold as one item at the price above.</p>
         )}
+        {colours.length && sizes.length && draft.images.length ? (
+          <div className="mt-6">
+            <h3 className="text-sm font-semibold">With the colour on &ldquo;All&rdquo;</h3>
+            <p className="mt-1 text-xs text-muted">The shop opens on All, showing the cover. Picking a size then shows the photograph chosen here.</p>
+            <div className="mt-3 grid max-w-xl gap-2">
+              {sizes.map((size) => (
+                <label key={size} className="grid grid-cols-[6rem_1fr] items-center gap-3 text-sm">
+                  {size}
+                  <select className="field" value={draft.optionImages?.[SIZE]?.[size] || ""} onChange={(event) => {
+                    const groups = { ...draft.optionImages?.[SIZE], [size]: event.target.value };
+                    if (!event.target.value) delete groups[size];
+                    setDraft({ ...draft, optionImages: { ...draft.optionImages, [SIZE]: groups } });
+                  }}>
+                    <option value="">The cover</option>
+                    {draft.images.map((image) => (
+                      <option key={image.id} value={image.url}>{photoName(image.url).replace(/-/g, " ")}</option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </div>
+          </div>
+        ) : null}
       </section>
 
       {message ? <p className="text-sm">{message}</p> : null}

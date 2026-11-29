@@ -64,6 +64,9 @@ export type Product = {
   sort: number;
   createdAt: string;
   updatedAt: string;
+  // The photograph shown for a size while the colour is left on "All",
+  // e.g. { Size: { "27×54": url } }.
+  optionImages?: Record<string, Record<string, string>>;
 };
 
 export type Category = {
