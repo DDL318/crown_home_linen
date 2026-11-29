@@ -14,6 +14,9 @@ import { ProductCard } from "@/components/store/product-card";
 import { ProductPlate } from "@/components/store/product-plate";
 import { QuantityStepper } from "@/components/store/quantity";
 
+const COLOUR = "Colour";
+
+// An empty value is the "All" choice.
 function OptionGroup({
   name,
   values,
@@ -41,13 +44,13 @@ function OptionGroup({
   return (
     <fieldset>
       <legend className="field-label mb-2.5">
-        {name}: <span className="font-sans text-[12px] font-semibold normal-case tracking-normal text-navy">{selected}{name === "Size" && /\d/.test(selected) ? " in" : ""}</span>
+        {name}: <span className="font-sans text-[12px] font-semibold normal-case tracking-normal text-navy">{selected || "All"}{name === "Size" && /\d/.test(selected) ? " in" : ""}</span>
         {cm ? <span className="ml-2 font-sans text-[12px] font-normal normal-case tracking-normal text-muted">({cm})</span> : null}
       </legend>
       <div role="radiogroup" aria-label={name} className="flex flex-wrap gap-2">
         {values.map((value, index) => {
           const on = selected === value;
-          const available = isAvailable(value);
+          const available = !value || isAvailable(value);
           return (
             <button
               key={value}
@@ -62,7 +65,7 @@ function OptionGroup({
               onClick={() => onSelect(value)}
               className={`chip tabular min-h-11 px-4 text-[11px] tracking-[0.08em] ${available ? "" : "line-through opacity-50"}`}
             >
-              {value}
+              {value || "All"}
             </button>
           );
         })}
@@ -84,9 +87,15 @@ export function ProductPurchase({
 }) {
   const cart = useCart();
   const router = useRouter();
-  const [selected, setSelected] = useState<Record<string, string>>(() => Object.fromEntries(product.options.map((option) => [option.name, option.values[0] || ""])));
+  const images = product.images;
+  // A piece whose colours have their own photographs opens on "All": the
+  // group photographs, until a colour is picked.
+  const allColours = product.options.some((option) => option.name === COLOUR) && product.variants.some((item) => item.imageUrl);
+  const [selected, setSelected] = useState<Record<string, string>>(() =>
+    Object.fromEntries(product.options.map((option) => [option.name, allColours && option.name === COLOUR ? "" : option.values[0] || ""])),
+  );
   const [quantity, setQuantity] = useState(1);
-  const [imageIndex, setImageIndex] = useState(0);
+  const [imageIndex, setImageIndex] = useState(() => Math.max(0, images.findIndex((image) => image.url === photoFor(selected))));
   const thumbs = useRef<HTMLDivElement>(null);
   const [ask, setAsk] = useState(false);
   const [added, setAdded] = useState(false);
@@ -94,10 +103,12 @@ export function ProductPurchase({
   const actions = useRef<HTMLDivElement>(null);
 
   const variant = product.variants.find((item) => Object.entries(selected).every(([name, value]) => item.options[name] === value));
-  const price = displayPrice(product, variant);
+  const needsColour = allColours && !selected[COLOUR];
+  // With the colour on All, the price is the chosen size's.
+  const sizeVariant = variant ?? product.variants.find((item) => matches(item, selected) && variantInStock(item)) ?? product.variants.find((item) => matches(item, selected));
+  const price = displayPrice(product, sizeVariant);
   const range = priceRange(product);
   const inStock = Boolean(variant && variantInStock(variant));
-  const images = product.images;
   // Picking a colour moves the gallery to that colour's photograph (see
   // choose); any other photograph can still be opened from the thumbnails.
   const activeImage = images[imageIndex] || images[0] || (variant?.imageUrl ? { url: variant.imageUrl, alt: product.title } : undefined);
@@ -123,18 +134,38 @@ export function ProductPurchase({
     if (left < row.scrollLeft || left + thumb.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollTo({ left: Math.max(0, left - 8), behavior: "smooth" });
   }, [imageIndex]);
 
-  function choose(name: string, value: string) {
-    const next = { ...selected, [name]: value };
-    setSelected(next);
-    const match = product.variants.find((item) => Object.entries(next).every(([key, optionValue]) => item.options[key] === optionValue));
-    if (match?.imageUrl) {
-      const index = images.findIndex((image) => image.url === match.imageUrl);
-      if (index >= 0) setImageIndex(index);
-    }
+  // Every option that has been picked ("All" leaves the colour out) matches.
+  function matches(item: Product["variants"][number], choice: Record<string, string>) {
+    return Object.entries(choice).every(([name, value]) => !value || item.options[name] === value);
   }
 
+  // The photograph for a choice: the colour's own, or with the colour on
+  // All, the chosen size's group photograph, else the cover.
+  function photoFor(choice: Record<string, string>) {
+    const match = product.variants.find((item) => Object.entries(choice).every(([name, value]) => item.options[name] === value));
+    if (match?.imageUrl) return match.imageUrl;
+    if (!allColours || choice[COLOUR]) return undefined;
+    for (const [name, value] of Object.entries(choice)) {
+      const url = product.optionImages?.[name]?.[value];
+      if (url) return url;
+    }
+    return images[0]?.url;
+  }
+
+  function choose(name: string, value: string) {
+    let next = { ...selected, [name]: value };
+    // A colour the new size does not come in goes back to All.
+    if (allColours && name !== COLOUR && next[COLOUR] && !product.variants.some((item) => matches(item, next) && variantInStock(item))) next = { ...next, [COLOUR]: "" };
+    setSelected(next);
+    const url = photoFor(next);
+    const index = url ? images.findIndex((image) => image.url === url) : -1;
+    if (index >= 0) setImageIndex(index);
+  }
+
+  // Available given the other choices, so each size shows its own colours.
   function isAvailable(name: string, value: string) {
-    return product.variants.some((item) => item.options[name] === value && variantInStock(item));
+    const others = Object.fromEntries(Object.entries(selected).filter(([key]) => key !== name));
+    return product.variants.some((item) => item.options[name] === value && variantInStock(item) && matches(item, others));
   }
 
   function add(open: boolean) {
@@ -209,7 +240,7 @@ export function ProductPurchase({
             <OptionGroup
               key={option.name}
               name={option.name}
-              values={option.values}
+              values={allColours && option.name === COLOUR ? ["", ...option.values.filter((value) => isAvailable(COLOUR, value))] : option.values}
               selected={selected[option.name]}
               isAvailable={(value) => isAvailable(option.name, value)}
               onSelect={(value) => choose(option.name, value)}
@@ -219,10 +250,14 @@ export function ProductPurchase({
 
         <div className="mt-7 flex flex-wrap items-center gap-4">
           <QuantityStepper value={quantity} label={product.title} onChange={setQuantity} />
-          <p className={`label flex items-center gap-2 text-[10px] ${inStock ? "text-ok" : "text-danger"}`}>
-            <span className={`h-2 w-2 rounded-full ${inStock ? "bg-ok" : "bg-danger"}`} aria-hidden />
-            {inStock ? "In stock" : "Not available in this size"}
-          </p>
+          {needsColour ? (
+            <p className="label text-[10px] text-navy">Choose a colour to order</p>
+          ) : (
+            <p className={`label flex items-center gap-2 text-[10px] ${inStock ? "text-ok" : "text-danger"}`}>
+              <span className={`h-2 w-2 rounded-full ${inStock ? "bg-ok" : "bg-danger"}`} aria-hidden />
+              {inStock ? "In stock" : "Not available in this size"}
+            </p>
+          )}
         </div>
 
         <div ref={actions} className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -331,7 +366,7 @@ export function ProductPurchase({
           <div className="min-w-0 flex-1">
             <p className="truncate font-serif text-[15px] font-bold text-navy">{product.title}</p>
             <p className="tabular text-xs text-muted">
-              {variant?.title} · <span className="font-bold text-brass">{formatMoney(price.price, currency)}</span>
+              {needsColour ? "Choose a colour" : variant?.title} · <span className="font-bold text-brass">{formatMoney(price.price, currency)}</span>
             </p>
           </div>
           <button type="button" tabIndex={barVisible ? 0 : -1} disabled={!inStock} onClick={() => add(true)} className="btn-ink shrink-0 px-5 disabled:opacity-40">
