@@ -97,7 +97,9 @@ export function ProductPurchase({
   const range = priceRange(product);
   const inStock = Boolean(variant && variantInStock(variant));
   const images = product.images;
-  const activeImage = variant?.imageUrl ? images.find((image) => image.url === variant.imageUrl) || { url: variant.imageUrl, alt: product.title } : images[imageIndex] || images[0];
+  // Picking a colour moves the gallery to that colour's photograph (see
+  // choose); any other photograph can still be opened from the thumbnails.
+  const activeImage = images[imageIndex] || images[0] || (variant?.imageUrl ? { url: variant.imageUrl, alt: product.title } : undefined);
   // For people who would rather just message: the item, size, quantity, and price, ready to send.
   const orderText = `Hello Crown, I would like to order:\n${quantity} × ${product.title}${variant ? ` (${variant.title})` : ""} — ${formatMoney(price.price * quantity, currency)}\n\nMy name:\nDelivery address:`;
 
@@ -146,8 +148,10 @@ export function ProductPurchase({
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1.08fr_1fr] lg:gap-16">
-      <div className="lg:sticky lg:top-28 lg:self-start">
-        <div className="relative aspect-[4/5] overflow-hidden bg-sand">
+      {/* min-w-0 keeps a long row of thumbnails scrolling inside the column
+          instead of widening the page. Crown's photographs are square. */}
+      <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
+        <div className={`relative overflow-hidden bg-sand ${images.length ? "aspect-square" : "aspect-[4/5]"}`}>
           {activeImage ? (
             <Image src={activeImage.url} alt={activeImage.alt || product.title} fill className="object-cover" priority sizes="(min-width: 1024px) 50vw, 100vw" />
           ) : (
@@ -162,7 +166,7 @@ export function ProductPurchase({
                 type="button"
                 aria-label={`Show photo ${index + 1}`}
                 aria-current={index === imageIndex}
-                className={`relative h-20 w-16 shrink-0 bg-sand ${index === imageIndex ? "ring-2 ring-gold" : "opacity-80 hover:opacity-100"}`}
+                className={`relative h-16 w-16 shrink-0 bg-sand ${index === imageIndex ? "ring-2 ring-gold" : "opacity-80 hover:opacity-100"}`}
                 onClick={() => setImageIndex(index)}
               >
                 <Image src={image.url} alt="" fill className="object-cover" sizes="64px" />

@@ -30,6 +30,33 @@ function cents(value: string) {
   return Math.round((Number(value) || 0) * 100);
 }
 
+// The name a photograph was uploaded under, without the time stamp the
+// upload adds or a number put in front to order the files:
+// ".../1764000000000-03-light-green-folded.jpg" -> "light-green-folded".
+function photoName(url: string) {
+  return (url.split("/").pop() || "").replace(/^(\d+-)+/, "").replace(/\.[a-z0-9]+$/i, "");
+}
+
+function slugOf(value: string) {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+// A colour with no photograph of its own takes the first one whose file name
+// starts with the colour ("Blue folded.jpg" for Blue, never for Light Blue).
+function matchPhotos(product: Product): Product {
+  const variants = product.variants.map((variant) => {
+    const colour = variant.options[COLOUR];
+    if (!colour || variant.imageUrl) return variant;
+    const key = slugOf(colour);
+    const image = product.images.find((item) => {
+      const name = photoName(item.url);
+      return name === key || name.startsWith(`${key}-`);
+    });
+    return image ? { ...variant, imageUrl: image.url } : variant;
+  });
+  return { ...product, variants };
+}
+
 function valuesOf(product: Product, name: string) {
   return product.options.find((option) => option.name === name)?.values ?? [];
 }
@@ -172,7 +199,7 @@ export function ProductForm({
   const allSizes = [...new Set(Object.values(known.sizes).flat())].sort(sizeOrder);
 
   function choose(nextSizes: string[], nextColours: string[]) {
-    setDraft(withChoices(draft, [...nextSizes].sort(sizeOrder), nextColours));
+    setDraft(matchPhotos(withChoices(draft, [...nextSizes].sort(sizeOrder), nextColours)));
   }
 
   // With no sizes or colours, the one variant simply follows the price.
@@ -190,18 +217,26 @@ export function ProductForm({
     if ("ok" in result && result.slug) router.replace(`/admin/products/${draft.id}`);
   }
 
-  async function upload(file: File) {
-    const body = new FormData();
-    body.set("file", file);
-    const result = await uploadImageAction(body);
-    if ("error" in result) {
-      setMessage(result.error || "Upload failed.");
-      return;
+  // One at a time, in the order chosen, so the first becomes the cover.
+  async function upload(files: File[]) {
+    for (const [index, file] of files.entries()) {
+      setMessage(`Uploading ${index + 1} of ${files.length}…`);
+      const body = new FormData();
+      body.set("file", file);
+      const result = await uploadImageAction(body);
+      if ("error" in result) {
+        setMessage(`${file.name}: ${result.error || "Upload failed."}`);
+        return;
+      }
+      const name = file.name.replace(/\.[a-z0-9]+$/i, "");
+      setDraft((current) =>
+        matchPhotos({
+          ...current,
+          images: [...current.images, { id: crypto.randomUUID(), url: result.url, alt: `${current.title || "Photograph"}, ${name}`, sort: current.images.length }],
+        }),
+      );
     }
-    setDraft({
-      ...draft,
-      images: [...draft.images, { id: crypto.randomUUID(), url: result.url, alt: draft.title, sort: draft.images.length }],
-    });
+    setMessage(files.length > 1 ? `${files.length} photographs added.` : "");
   }
 
   return (
@@ -269,10 +304,14 @@ export function ProductForm({
 
       <section>
         <h2 className="font-serif text-3xl">Photographs</h2>
-        <p className="mt-2 text-sm text-muted">One set of photographs for the piece, shown for every size and colour.</p>
+        <p className="mt-2 text-sm text-muted">
+          The first is the cover. Choose several at once if you like. A photograph whose file name starts with a colour, such as &ldquo;Blue folded.jpg&rdquo;, is shown when that colour is picked.
+        </p>
         <div className="mt-4 space-y-3">
           {draft.images.map((image, index) => (
-            <div key={image.id} className="grid gap-2 md:grid-cols-[1fr_1fr_auto]">
+            <div key={image.id} className="grid items-center gap-2 md:grid-cols-[3rem_1fr_1fr_auto]">
+              {/* eslint-disable-next-line @next/next/no-img-element -- a small admin preview */}
+              <img src={image.url} alt="" className="h-12 w-12 border border-line object-cover" />
               <input className="field" value={image.url} onChange={(event) => {
                 const images = draft.images.slice();
                 images[index] = { ...image, url: event.target.value };
@@ -288,10 +327,11 @@ export function ProductForm({
           ))}
         </div>
         <label className="btn-line mt-4 cursor-pointer">
-          Upload a photograph
-          <input type="file" accept="image/*" className="hidden" onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (file) void upload(file);
+          Upload photographs
+          <input type="file" accept="image/*" multiple className="hidden" onChange={(event) => {
+            const files = [...(event.target.files ?? [])];
+            event.target.value = "";
+            if (files.length) void upload(files);
           }} />
         </label>
       </section>
@@ -323,7 +363,7 @@ export function ProductForm({
         {hasChoices ? (
           <div className="mt-6 overflow-auto">
             <table className="admin-table">
-              <thead><tr><th>{draft.options.map((option) => option.name).join(" · ")}</th><th>Price, Rs</th><th>Available</th></tr></thead>
+              <thead><tr><th>{draft.options.map((option) => option.name).join(" · ")}</th><th>Price, Rs</th>{colours.length ? <th>Photograph</th> : null}<th>Available</th></tr></thead>
               <tbody>
                 {draft.variants.map((variant, index) => (
                   <tr key={variant.id}>
@@ -333,6 +373,18 @@ export function ProductForm({
                       variants[index] = { ...variant, price: cents(event.target.value) };
                       setDraft({ ...draft, variants });
                     }} /></td>
+                    {colours.length ? (
+                      <td><select className="field max-w-56" aria-label={`Photograph for ${variant.title}`} value={variant.imageUrl || ""} onChange={(event) => {
+                        const variants = draft.variants.slice();
+                        variants[index] = { ...variant, imageUrl: event.target.value || undefined };
+                        setDraft({ ...draft, variants });
+                      }}>
+                        <option value="">The cover</option>
+                        {draft.images.map((image) => (
+                          <option key={image.id} value={image.url}>{photoName(image.url).replace(/-/g, " ")}</option>
+                        ))}
+                      </select></td>
+                    ) : null}
                     <td><input type="checkbox" aria-label={`${variant.title} available`} checked={variant.available} onChange={(event) => {
                       const variants = draft.variants.slice();
                       variants[index] = { ...variant, available: event.target.checked };
