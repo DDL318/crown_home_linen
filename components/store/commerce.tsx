@@ -87,6 +87,7 @@ export function ProductPurchase({
   const [selected, setSelected] = useState<Record<string, string>>(() => Object.fromEntries(product.options.map((option) => [option.name, option.values[0] || ""])));
   const [quantity, setQuantity] = useState(1);
   const [imageIndex, setImageIndex] = useState(0);
+  const thumbs = useRef<HTMLDivElement>(null);
   const [ask, setAsk] = useState(false);
   const [added, setAdded] = useState(false);
   const [barVisible, setBarVisible] = useState(false);
@@ -111,6 +112,16 @@ export function ProductPurchase({
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
+
+  // Keep the shown photograph's thumbnail in view when a size or colour jumps
+  // far along a long row. Scrolls the row only, never the page.
+  useEffect(() => {
+    const row = thumbs.current;
+    const thumb = row?.children[imageIndex] as HTMLElement | undefined;
+    if (!row || !thumb) return;
+    const left = thumb.offsetLeft - row.offsetLeft;
+    if (left < row.scrollLeft || left + thumb.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollTo({ left: Math.max(0, left - 8), behavior: "smooth" });
+  }, [imageIndex]);
 
   function choose(name: string, value: string) {
     const next = { ...selected, [name]: value };
@@ -159,7 +170,7 @@ export function ProductPurchase({
           )}
         </div>
         {images.length > 1 ? (
-          <div className="mt-3 flex gap-2 overflow-x-auto no-scrollbar" role="group" aria-label="Photos">
+          <div ref={thumbs} className="mt-3 flex gap-2 overflow-x-auto no-scrollbar" role="group" aria-label="Photos">
             {images.map((image, index) => (
               <button
                 key={image.id}
