@@ -43,11 +43,14 @@ function slugOf(value: string) {
 
 // A colour with no photograph of its own takes the first one whose file name
 // starts with the colour ("Blue folded.jpg" for Blue, never for Light Blue).
+// A piece sold by size only does the same with the size ("27x54 Spa
+// rolls.jpg" for 27×54).
 function matchPhotos(product: Product): Product {
   const variants = product.variants.map((variant) => {
     const colour = variant.options[COLOUR];
-    if (!colour || variant.imageUrl) return variant;
-    const key = slugOf(colour);
+    const size = variant.options[SIZE];
+    if (variant.imageUrl || !(colour || size)) return variant;
+    const key = colour ? slugOf(colour) : slugOf(cleanSize(size).replace("×", "x"));
     const image = product.images.find((item) => {
       const name = photoName(item.url);
       return name === key || name.startsWith(`${key}-`);
@@ -374,7 +377,7 @@ export function ProductForm({
         {hasChoices ? (
           <div className="mt-6 overflow-auto">
             <table className="admin-table">
-              <thead><tr><th>{draft.options.map((option) => option.name).join(" · ")}</th><th>Price, Rs</th>{colours.length ? <th>Photograph</th> : null}<th>Available</th></tr></thead>
+              <thead><tr><th>{draft.options.map((option) => option.name).join(" · ")}</th><th>Price, Rs</th>{draft.images.length ? <th>Photograph</th> : null}<th>Available</th></tr></thead>
               <tbody>
                 {draft.variants.map((variant, index) => (
                   <tr key={variant.id}>
@@ -384,7 +387,7 @@ export function ProductForm({
                       variants[index] = { ...variant, price: cents(event.target.value) };
                       setDraft({ ...draft, variants });
                     }} /></td>
-                    {colours.length ? (
+                    {draft.images.length ? (
                       <td><select className="field max-w-56" aria-label={`Photograph for ${variant.title}`} value={variant.imageUrl || ""} onChange={(event) => {
                         const variants = draft.variants.slice();
                         variants[index] = { ...variant, imageUrl: event.target.value || undefined };
