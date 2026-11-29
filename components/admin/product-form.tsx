@@ -217,16 +217,20 @@ export function ProductForm({
     if ("ok" in result && result.slug) router.replace(`/admin/products/${draft.id}`);
   }
 
-  // One at a time, in the order chosen, so the first becomes the cover.
+  // One at a time, in the order chosen, so the first becomes the cover. A
+  // file that fails is skipped and named at the end; the rest still go up.
   async function upload(files: File[]) {
+    const failed: string[] = [];
     for (const [index, file] of files.entries()) {
       setMessage(`Uploading ${index + 1} of ${files.length}…`);
       const body = new FormData();
       body.set("file", file);
-      const result = await uploadImageAction(body);
+      // The site's firewall sometimes refuses a photograph outright, which
+      // throws rather than returning an error.
+      const result = await uploadImageAction(body).catch(() => ({ error: "refused" }));
       if ("error" in result) {
-        setMessage(`${file.name}: ${result.error || "Upload failed."}`);
-        return;
+        failed.push(file.name);
+        continue;
       }
       const name = file.name.replace(/\.[a-z0-9]+$/i, "");
       setDraft((current) =>
@@ -236,7 +240,14 @@ export function ProductForm({
         }),
       );
     }
-    setMessage(files.length > 1 ? `${files.length} photographs added.` : "");
+    const added = files.length - failed.length;
+    setMessage(
+      failed.length
+        ? `${added} added. Could not upload ${failed.join(", ")}. Save ${failed.length > 1 ? "them" : "it"} again (for example, export the JPEG once more) and upload on its own.`
+        : files.length > 1
+          ? `${added} photographs added.`
+          : "",
+    );
   }
 
   return (
