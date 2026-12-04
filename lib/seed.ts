@@ -482,6 +482,35 @@ const pages: CmsPage[] = [
     published: true,
     kind: "page",
   },
+  // Pages that answer the searches Crown does not yet show up for across
+  // Colombo: hotel linen, bedsheet wholesale, and towel wholesale.
+  {
+    slug: "hotel-linen-colombo",
+    title: "Hotel linen supplier in Colombo",
+    seoTitle: "Hotel linen supplier in Colombo: bed sheets, towels, pillows, and duvets in bulk",
+    seoDescription:
+      "Crown supplies hotels, guest houses, and villas with white bed sheet sets, cotton towels, pool towels, pillows, duvets, and waterproof protectors. Wholesale prices from Pettah, Colombo 11, with island-wide delivery.",
+    published: true,
+    kind: "page",
+  },
+  {
+    slug: "wholesale-bedsheets-pettah",
+    title: "Wholesale bedsheets in Pettah",
+    seoTitle: "Wholesale bedsheets in Pettah, Colombo 11: for shops, pirikara, and seetu",
+    seoDescription:
+      "Buy bedsheets wholesale from Crown, an importer and wholesale dealer on 3rd Cross Street, Pettah. Sheet sets, striped sheets for pirikara and dāna, and seetu packages, by the dozen or the bale.",
+    published: true,
+    kind: "page",
+  },
+  {
+    slug: "towels-wholesale-colombo",
+    title: "Towels wholesale in Colombo",
+    seoTitle: "Towels wholesale in Colombo: 100% cotton bath, hand, and pool towels",
+    seoDescription:
+      "100% cotton towels in white and colours, from hand towels to pool towels, for hotels, salons, spas, gyms, shops, and homes. Retail and wholesale from Crown, 3rd Cross Street, Pettah, Colombo 11.",
+    published: true,
+    kind: "page",
+  },
 ];
 
 const highlights = [
@@ -660,6 +689,86 @@ sections.push(
   { id: "sec-colombo-visit", pageSlug: "bedsheets-towels-colombo", type: "visit", title: "Visit the shop in Pettah", subtitle: "Come and see the stock. Message us first if you would like something kept aside.", visible: true, sort: 3 },
 );
 
+// Keyword pages. No prices here: wholesale is quoted on WhatsApp, and the shop
+// pages carry the retail prices.
+const keywordPages: { slug: string; title: string; body: string; pitch: { eyebrow: string; title: string; body: string; items: { title: string; text: string }[] } }[] = [
+  {
+    slug: "hotel-linen-colombo",
+    title: "Hotel linen supplier in Colombo",
+    body:
+      "Crown supplies bed linen and towels to hotels, guest houses, villas, and holiday bungalows across Sri Lanka. We are importers and wholesale dealers at No. 07, 3rd Cross Street, Pettah, Colombo 11, and have been in the trade for 25 years.\n\n" +
+      "What we supply: white bed sheet sets with two pillow covers in 90×90, 90×100, and 100×110 inches; 100% cotton bath towels in white and colours; pool towels; serviettes; pillows and pillow covers; duvets and duvet covers; and waterproof mattress and pillow protectors.\n\n" +
+      "For a new property or a refit: send us the number of rooms and beds, and the bed sizes, and we will put together a list for you to check.\n\n" +
+      "Wholesale prices: hotels and guest houses buying by the dozen get wholesale prices. Send your list on WhatsApp to 074 175 4141 and we reply with a quote and what is in stock now.\n\n" +
+      "Delivery anywhere in Sri Lanka: orders go by lorry transport, and you pay the delivery charge to the transport service when the goods arrive. You can also collect from the shop in Pettah.\n\n" +
+      "See before you buy: visit the shop to feel the cloth, or ask on WhatsApp for photos of the items you are considering.",
+    pitch: {
+      eyebrow: "Hotels and guest houses",
+      title: "Linen for every room",
+      body: "Send us your room count and bed sizes. We reply on WhatsApp with a list, wholesale prices, and what is in stock.",
+      items: [
+        { title: "White sheet sets", text: "Bed sheet and two pillow covers, in three sizes." },
+        { title: "Cotton towels", text: "Bath, hand, and pool towels in white and colours." },
+        { title: "Pillows and duvets", text: "With covers and waterproof protectors." },
+        { title: "Island-wide delivery", text: "By lorry transport, or collect in Pettah." },
+      ],
+    },
+  },
+  {
+    slug: "wholesale-bedsheets-pettah",
+    title: "Wholesale bedsheets in Pettah",
+    body:
+      "Crown is an importer and wholesale dealer in bedsheets at No. 07, 3rd Cross Street, Pettah, Colombo 11. Shops, resellers, hotels, temples, and dāna organisers buy from us by the dozen and by the bale.\n\n" +
+      "Bed sheet sets: a bed sheet with two pillow covers, in 90×90, 90×100, and 100×110 inches, in white and in mixed colours that change with each shipment.\n\n" +
+      "Striped sheets for pirikara and dāna: single 45×80 and double 50×80 inch sheets in nine striped designs, made from recycled cotton and polyester. A popular choice for pirikara and almsgiving.\n\n" +
+      "Seetu packages: bedsheets and linen made up in packages for seetu groups. Tell us what you need and how many.\n\n" +
+      "Wholesale prices: send your list with items, sizes, and quantities on WhatsApp to 074 175 4141. A photo of a handwritten list is fine. We reply with a quote.\n\n" +
+      "Delivery anywhere in Sri Lanka: orders go by lorry transport, and you pay the delivery charge to the transport service on arrival. You can also collect from the shop, Monday to Saturday, 9 am to 6 pm.",
+    pitch: {
+      eyebrow: "Shops and resellers",
+      title: "Bedsheets by the dozen",
+      body: "Send your list on WhatsApp and we reply with wholesale prices and what is in stock today.",
+      items: [
+        { title: "Sheet sets", text: "With two pillow covers, in three sizes." },
+        { title: "Pirikara sheets", text: "Striped singles and doubles in nine designs." },
+        { title: "Seetu packages", text: "Made up to your group's list." },
+        { title: "25 years in Pettah", text: "Importers and wholesale dealers on 3rd Cross Street." },
+      ],
+    },
+  },
+  {
+    slug: "towels-wholesale-colombo",
+    title: "Towels wholesale in Colombo",
+    body:
+      "Crown sells 100% cotton towels at retail and wholesale from No. 07, 3rd Cross Street, Pettah, Colombo 11, to hotels, salons, spas, gyms, shops, and homes.\n\n" +
+      "Colour towels: hand towels 20×40 inches at 420 GSM, and bath towels 27×54 and 30×60 inches at 450 GSM, with a woven border, in colours such as green, blue, navy, red, coral, mustard, and beige.\n\n" +
+      "White towels: 100% cotton bath towels in white, the usual choice for hotels and guest houses.\n\n" +
+      "Pool towels: large 36×72 inch towels for pools, beaches, and spas.\n\n" +
+      "Wholesale prices: buying by the dozen? Send the sizes, colours, and quantities on WhatsApp to 074 175 4141 and we reply with a quote.\n\n" +
+      "Delivery anywhere in Sri Lanka: by lorry transport, with the delivery charge paid to the transport service on arrival, or collect from the shop.",
+    pitch: {
+      eyebrow: "Salons, hotels, and shops",
+      title: "Cotton towels in bulk",
+      body: "Tell us the sizes, colours, and quantities. We reply on WhatsApp with wholesale prices and stock.",
+      items: [
+        { title: "Hand towels", text: "20×40 inches, 420 GSM cotton." },
+        { title: "Bath towels", text: "27×54 and 30×60 inches, 450 GSM cotton." },
+        { title: "White towels", text: "For hotels and guest houses." },
+        { title: "Pool towels", text: "36×72 inches." },
+      ],
+    },
+  },
+];
+
+for (const page of keywordPages) {
+  sections.push(
+    { id: `sec-${page.slug}-intro`, pageSlug: page.slug, type: "rich_text", title: page.title, body: page.body, visible: true, sort: 1 },
+    { id: `sec-${page.slug}-quote`, pageSlug: page.slug, type: "wholesale", ...page.pitch, visible: true, sort: 2 },
+    { id: `sec-${page.slug}-range`, pageSlug: page.slug, type: "categories", title: "Browse the range", subtitle: "Retail prices are on each item. Wholesale prices are quoted on WhatsApp.", visible: true, sort: 3 },
+    { id: `sec-${page.slug}-visit`, pageSlug: page.slug, type: "visit", title: "Visit the shop in Pettah", subtitle: "Come and see the stock. Message us first if you would like something kept aside.", visible: true, sort: 4 },
+  );
+}
+
 // No customer reviews yet. Real ones can be added in the house book under Notes.
 const testimonials: Testimonial[] = [];
 
@@ -704,6 +813,9 @@ const navigation: NavItem[] = [
   { id: "nav-f-wholesale", label: "Wholesale", href: "/wholesale", location: "footer_company", sort: 2, visible: true },
   { id: "nav-f-contact", label: "Contact", href: "/contact", location: "footer_company", sort: 3, visible: true },
   { id: "nav-f-privacy", label: "Privacy", href: "/pages/privacy", location: "footer_company", sort: 4, visible: true },
+  { id: "nav-f-hotel", label: "Hotel linen", href: "/pages/hotel-linen-colombo", location: "footer_company", sort: 5, visible: true },
+  { id: "nav-f-wholesale-sheets", label: "Wholesale bedsheets", href: "/pages/wholesale-bedsheets-pettah", location: "footer_company", sort: 6, visible: true },
+  { id: "nav-f-towels-wholesale", label: "Towels wholesale", href: "/pages/towels-wholesale-colombo", location: "footer_company", sort: 7, visible: true },
 ];
 
 // ---------------------------------------------------------------------------
