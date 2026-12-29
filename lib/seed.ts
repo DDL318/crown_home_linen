@@ -741,7 +741,7 @@ const keywordPages: { slug: string; title: string; body: string; pitch: { eyebro
     title: "Towels wholesale in Colombo",
     body:
       "Crown sells 100% cotton towels at retail and wholesale from No. 07, 3rd Cross Street, Pettah, Colombo 11, to hotels, salons, spas, gyms, shops, and homes.\n\n" +
-      "Colour towels: hand towels 20×40 inches at 420 GSM, and bath towels 27×54 and 30×60 inches at 450 GSM, with a woven border, in colours such as green, blue, navy, red, coral, mustard, and beige.\n\n" +
+      "Colour towels: hand towels 20×40 inches and bath towels 27×54 and 30×60 inches, all at 450 GSM, with a woven border, in colours such as green, blue, navy, red, coral, mustard, and beige.\n\n" +
       "White towels: 100% cotton bath towels in white, the usual choice for hotels and guest houses.\n\n" +
       "Pool towels: large 36×72 inch towels for pools, beaches, and spas.\n\n" +
       "Wholesale prices: buying by the dozen? Send the sizes, colours, and quantities on WhatsApp to 074 175 4141 and we reply with a quote.\n\n" +
@@ -751,7 +751,7 @@ const keywordPages: { slug: string; title: string; body: string; pitch: { eyebro
       title: "Cotton towels in bulk",
       body: "Tell us the sizes, colours, and quantities. We reply on WhatsApp with wholesale prices and stock.",
       items: [
-        { title: "Hand towels", text: "20×40 inches, 420 GSM cotton." },
+        { title: "Hand towels", text: "20×40 inches, 450 GSM cotton." },
         { title: "Bath towels", text: "27×54 and 30×60 inches, 450 GSM cotton." },
         { title: "White towels", text: "For hotels and guest houses." },
         { title: "Pool towels", text: "36×72 inches." },
