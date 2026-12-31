@@ -384,6 +384,6 @@ export type StoreSnapshot = {
 
 export type AdminSession = {
   email: string;
-  role: "admin" | "staff";
+  role: "admin" | "staff" | "store";
   mode: "demo" | "supabase";
 };
