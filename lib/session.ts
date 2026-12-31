@@ -23,11 +23,19 @@ export function demoLogin() {
   };
 }
 
-export function signSession(email: string) {
+/** The store keeper's sign-in for the local file store. */
+export function demoStoreLogin() {
+  const email = process.env.DEMO_STORE_EMAIL || "store@crownhomelinen.com";
+  const password = process.env.DEMO_STORE_PASSWORD || "CrownStore#2026";
+  if (process.env.NODE_ENV === "production" && !process.env.DEMO_STORE_PASSWORD) return null;
+  return { email, password, role: "store" as const };
+}
+
+export function signSession(email: string, role: "admin" | "store" = "admin") {
   const payload = Buffer.from(
     JSON.stringify({
       email,
-      role: "admin",
+      role,
       mode: "demo",
       exp: Date.now() + 1000 * 60 * 60 * 24 * 7,
     }),
@@ -47,11 +55,11 @@ export function readSession(token: string | undefined | null): AdminSession | nu
   try {
     const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
       email?: string;
-      role?: "admin" | "staff";
+      role?: "admin" | "staff" | "store";
       exp?: number;
     };
     if (!data.email || !data.exp || data.exp < Date.now()) return null;
-    if (data.role !== "admin" && data.role !== "staff") return null;
+    if (data.role !== "admin" && data.role !== "staff" && data.role !== "store") return null;
     return { email: data.email, role: data.role, mode: "demo" };
   } catch {
     return null;

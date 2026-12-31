@@ -2,6 +2,7 @@ import "server-only";
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { getStoreSession } from "@/lib/stockroom/access";
 import { readSession, sessionCookieName } from "@/lib/session";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
@@ -18,11 +19,13 @@ export async function getAdminSession(): Promise<AdminSession | null> {
     return { email: profile?.email || data.user.email || "", role, mode: "supabase" };
   }
   const token = (await cookies()).get(sessionCookieName())?.value;
-  return readSession(token);
+  const session = readSession(token);
+  // The store keeper's sign-in opens /store only.
+  return session?.role === "store" ? null : session;
 }
 
 export async function requireAdmin() {
   const session = await getAdminSession();
-  if (!session) redirect("/admin/login");
+  if (!session) redirect((await getStoreSession())?.owner === false ? "/store" : "/admin/login");
   return session;
 }
